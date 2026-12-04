@@ -32,10 +32,10 @@ public class Ejercicio2Binary {
 				}
 				etiquetasPorParidad(izq ,m, lp, li);
 				etiquetasPorParidad(der ,m, lp, li);
-				m.put(Paridad.Par, lp);
-				m.put(Paridad.Impar, li);
 			}
 		}
+		m.put(Paridad.Par, lp);
+		m.put(Paridad.Impar, li);
 		return m;
 	}
     

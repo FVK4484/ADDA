@@ -15,7 +15,6 @@ public class Ejercicio1Binary {
     public static void main(String[] args) {
         BinaryTree<Character> t = BinaryTree.parse("A(B(A,D),A)", s -> s.charAt(0));
         System.out.println(palindromos(t));
-        System.out.println(palindromos2(t));
     }
     
     public static Set<String> palindromos(BinaryTree<Character> tree) {
@@ -37,30 +36,6 @@ public class Ejercicio1Binary {
                 palindromos(izq, ls, st); // Llamada recursiva para aplicar la función al subárbol izquierdo.
                 palindromos(der, ls, st); // Llamada recursiva para aplicar la función al subárbol derecho.
                 ls.removeLast(); // Elimina el nodo tras explorar ambas ramas.
-            }
-        }
-        return st;
-    }
-    
-    public static Set<String> palindromos2(BinaryTree<Character> tree) {
-        return palindromos2(tree, new ArrayList<Character>(), new HashSet<String>());
-    }
-
-    private static Set<String> palindromos2(BinaryTree<Character> tree, List<Character> ls, Set<String> st) {
-        switch (tree) {
-            case BEmpty<Character> t -> {}
-            case BLeaf<Character> t -> { 
-                ls.add(t.label());
-                if (esPalindromo(ls)) {
-                    st.add(listaAString(ls));
-                }
-                ls.removeLast();
-            }
-            case BTree<Character> t -> { 
-                ls.add(t.label());
-                palindromos2(t.left(), ls, st);
-                palindromos2(t.right(), ls, st);
-                ls.removeLast();
             }
         }
         return st;
