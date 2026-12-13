@@ -1,12 +1,12 @@
 strict graph G {
-  1 [ label="Sevilla/2" ];
-  2 [ label="Córdoba/2" ];
-  3 [ label="Cádiz/1" ];
-  4 [ label="Málaga/2" ];
-  5 [ label="Jaén/3" ];
-  6 [ color="blue" label="Granada/5" ];
-  7 [ color="blue" label="Valencia/4" ];
-  8 [ color="blue" label="Alicante/5" ];
+  1 [ label="Sevilla/2puntos" ];
+  2 [ label="Córdoba/2puntos" ];
+  3 [ label="Cádiz/1puntos" ];
+  4 [ label="Málaga/2puntos" ];
+  5 [ label="Jaén/3puntos" ];
+  6 [ color="blue" label="Granada/5puntos" ];
+  7 [ color="blue" label="Valencia/4puntos" ];
+  8 [ color="blue" label="Alicante/5puntos" ];
   1 -- 2 [ ];
   1 -- 3 [ ];
   2 -- 4 [ ];

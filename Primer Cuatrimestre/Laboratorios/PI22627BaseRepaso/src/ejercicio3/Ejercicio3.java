@@ -1,7 +1,5 @@
 package ejercicio3;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -10,6 +8,9 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.jgrapht.Graph;
+import org.jgrapht.alg.interfaces.VertexCoverAlgorithm;
+import org.jgrapht.alg.vertexcover.RecursiveExactVCImpl;
+import org.jgrapht.graph.AsUndirectedGraph;
 
 import us.lsi.colors.GraphColors;
 import us.lsi.colors.GraphColors.Color;
@@ -63,17 +64,18 @@ public class Ejercicio3 {
 //	sus ancestros que aparecen en el grafo. Muestre el grafo configurando su
 //	apariencia de forma que se resalte la persona de un color y sus ancestros de otro.
     public static Set<Persona> aB(Graph<Persona, Parentesco> g, Persona p) {
-    	return gAn(g, p, new HashSet<Persona>());
+    	Set<Persona> an = new HashSet<Persona>();
+    	gAn(g, p, an);
+    	return an;
     }
 
-    private static Set<Persona> gAn(Graph<Persona, Parentesco> g, Persona p, 
+    private static void gAn(Graph<Persona, Parentesco> g, Persona p, 
     		Set<Persona> an) {
     	for (Persona ps : gPs(g, p)) {
     		if (an.add(ps)) {
-    			return gAn(g, ps, an);
+    			gAn(g, ps, an);
     		}
     	}
-		return an;
 	}
 
 	public static void mB(Graph<Persona, Parentesco> g, Persona p,
@@ -99,12 +101,11 @@ public class Ejercicio3 {
 //	2 personas son hermanas en caso de que tengan al padre o a la madre en común,
 //	y primas en caso de tener al menos un abuelo o abuela en común.
     public static ParentescoEnumerado aC(Graph<Persona, Parentesco> g, Persona p1, Persona p2) {
-    	List<Persona> ps1 = gPs(g, p1);
-    	List<Persona> ps2 = gPs(g, p2);
+    	Set<Persona> ps1 = new HashSet<Persona>(gPs(g, p1));
+    	Set<Persona> ps2 = new HashSet<Persona>(gPs(g, p2));
     	Set<Persona> ab1 = gAs(g, new HashSet<Persona>(ps1));
     	Set<Persona> ab2 = gAs(g, new HashSet<Persona>(ps2));
-    	if (ps1.contains(ps2.getFirst()) 
-    			|| ps1.contains(ps2.getLast())) {
+    	if (!Collections.disjoint(ps1, ps2)) {
     		return ParentescoEnumerado.Hermanas;
     	} else if (!Collections.disjoint(ab1, ab2)) {
     		return ParentescoEnumerado.Primas;
@@ -145,7 +146,7 @@ public class Ejercicio3 {
 
     private static Set<Persona> gHs(Graph<Persona, Parentesco> g, Persona p) {
 		return g.outgoingEdgesOf(p).stream()
-				.map(g::getEdgeSource)
+				.map(g::getEdgeTarget)
 				.collect(Collectors.toSet());
 	}
 
@@ -157,13 +158,24 @@ public class Ejercicio3 {
         		v -> GraphColors.colorIf(Color.blue, p.contains(v)),
         		e -> GraphColors.color(Color.black));
     }
-
+	
+//	e. Se desea seleccionar el conjunto mínimo de personas para que se cubran todas
+//	las relaciones existentes. Implemente un método que devuelva dicho conjunto.
+//	Muestre el grafo configurando su apariencia de forma que se resalten las personas
+//	de dicho conjunto.
     public static Set<Persona> aE(Graph<Persona, Parentesco> g) {
-        // TODO: completar.
-        return null;
+        Graph<Persona, Parentesco> gnd = new AsUndirectedGraph<Persona, Parentesco>(g);
+        VertexCoverAlgorithm<Persona> vc = new RecursiveExactVCImpl<>(gnd);
+        return vc.getVertexCover();
     }
 
-    public static void mE(Graph<Persona, Parentesco> g, Set<Persona> personas, String file) {
-        // TODO: completar.
+    public static void mE(Graph<Persona, Parentesco> g, Set<Persona> p, String f) {
+    	GraphColors.toDot(g, 
+    			f,
+    			v -> v.toString(),
+    			e -> "",
+    			v -> GraphColors.colorIf(Color.blue, p.contains(v)),
+    			e -> GraphColors.color(Color.black));
     }
+    
 }

@@ -1,7 +1,6 @@
 package ejercicio3;
 
 import java.util.Collections;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,146 +17,165 @@ import us.lsi.colors.GraphColors.Color;
 import us.lsi.graphs.views.SubGraphView;
 
 public class Ejercicio3 {
+	
+//	3. Se tiene un grafo dirigido no ponderado que representa relaciones familiares entre
+//	distintas personas. En concreto, en dicho grafo hay una arista de a hacia b si b es hijo/a
+//	de a. De cada persona se conoce un identificador numérico único, su nombre, año y
+//	ciudad de nacimiento.
 
-    public static Graph<Persona, Parentesco> apartadoA(Graph<Persona, Parentesco> g) {
-    	Predicate<Persona> pv = p -> {
-    		List<Persona> padres = getPadres(g, p);
-    		if (padres.size() != 2) {
+	
+//	a. Obtenga una vista del grafo que sólo incluya las personas cuyos padres aparecen
+//	en el grafo, y ambos han nacido en la misma ciudad y en el mismo año. Muestre
+//	el grafo configurando su apariencia de forma que se resalten los vértices y las
+//	aristas de la vista.
+    public static Graph<Persona, Parentesco> aA(Graph<Persona, Parentesco> g) {
+    	Predicate<Persona> pv = v -> {
+    		List<Persona> ps = gPs(g, v);
+    		if (ps.size() != 2) {
     			return false;
-    		} 
-    		Persona p1 = padres.get(0);
-    		Persona p2 = padres.get(1);
-    		return p1.ciudad().equals(p2.ciudad()) && p1.nacimiento().equals(p2.nacimiento());
+    		}
+    		Persona p1 = ps.get(0);
+    		Persona p2 = ps.get(1);
+    		return p1.ciudad().equals(p2.ciudad()) 
+    				&& p1.nacimiento().equals(p2.nacimiento());
     	};
-    	
-    	Predicate<Parentesco> pe = e -> true;
-    	
+    	Predicate <Parentesco> pe = e -> true;
     	return SubGraphView.of(g, pv, pe);
     }
-    
-    private static List<Persona> getPadres(Graph<Persona, Parentesco> g, Persona p) {
+
+    private static List<Persona> gPs(Graph<Persona, Parentesco> g, Persona p) {
 		return g.incomingEdgesOf(p).stream()
-				.map(g::getEdgeSource)
-				.toList();
+				.map(g::getEdgeSource).toList();
 	}
 
-    public static void mostrarGrafoApartadoA(Graph<Persona, Parentesco> g, Graph<Persona, Parentesco> vista, String file) {
-    	GraphColors.toDot(g, 
-    			file,
-    			v -> v.toString(),
-    			e -> "",
-    			v -> GraphColors.colorIf(Color.blue, vista.containsVertex(v)),
-    			e -> GraphColors.colorIf(Color.blue, vista.containsEdge(e)));
+	public static void mA(Graph<Persona, Parentesco> g,
+            Graph<Persona, Parentesco> vt, String f) {
+		GraphColors.toDot(g, 
+				f,
+				v -> v.toString(),
+				e -> "",
+				v -> GraphColors.colorIf(Color.blue, 
+						vt.containsVertex(v)),
+				e -> GraphColors.colorIf(Color.blue, 
+						vt.containsEdge(e)));
+	}
+	
+//	b. Implemente un algoritmo que dada una persona devuelva un conjunto con todos
+//	sus ancestros que aparecen en el grafo. Muestre el grafo configurando su
+//	apariencia de forma que se resalte la persona de un color y sus ancestros de otro.
+    public static Set<Persona> aB(Graph<Persona, Parentesco> g, Persona p) {
+    	Set<Persona> an = new HashSet<Persona>();
+    	gAn(g, p, an);
+    	return an;
     }
 
-    public static Set<Persona> apartadoB(Graph<Persona, Parentesco> g, Persona persona) {
-        Set<Persona> ancestros = new HashSet<>();
-        buscarAncestros(g, persona, ancestros);
-        return ancestros;
+    private static void gAn(Graph<Persona, Parentesco> g, Persona p, 
+    		Set<Persona> an) {
+    	for (Persona ps : gPs(g, p)) {
+    		if (an.add(ps)) {
+    			gAn(g, ps, an);
+    		}
+    	}
+	}
+
+	public static void mB(Graph<Persona, Parentesco> g, Persona p,
+            Set<Persona> an, String f) {
+		GraphColors.toDot(g, 
+				f,
+				v -> v.toString(),
+				e -> "",
+				v -> {
+					if (an.contains(v)) {
+						return GraphColors.color(Color.blue);
+					} else if (v.equals(p)) {
+						return GraphColors.color(Color.red);
+					}
+					return GraphColors.color(Color.black);
+				},
+				e -> GraphColors.color(Color.black));
     }
-
-    private static void buscarAncestros(Graph<Persona, Parentesco> g, Persona p, Set<Persona> ancestros) {
-        for (Persona padre : getPadres(g, p)) {
-            if (ancestros.add(padre)) {
-                buscarAncestros(g, padre, ancestros);
-            }
-        }
-    }
-
-    public static void mostrarGrafoApartadoB(Graph<Persona, Parentesco> g, 
-    		Persona persona, Set<Persona> ancestros, String file) {
-    	GraphColors.toDot(g, 
-    			file,
-    			v -> v.toString(),
-    			e -> "",
-    			v -> {
-    				if (v.equals(persona)) {
-                        return GraphColors.color(Color.red);
-                    }
-                    if (ancestros.contains(v)) {
-                        return GraphColors.color(Color.blue);
-                    }
-                    return GraphColors.color(Color.black);
-                },
-    			e -> GraphColors.color(Color.black));
-    }
-
-    public static ParentescoEnumerado apartadoC(Graph<Persona, Parentesco> g, Persona p1, Persona p2) {
-    	if (p1.equals(p2)) {
-            return ParentescoEnumerado.Otras;
-        }
-
-        Set<Persona> padresP1 = new HashSet<>(getPadres(g, p1));
-        Set<Persona> padresP2 = new HashSet<>(getPadres(g, p2));
-
-        if (!Collections.disjoint(padresP1, padresP2)) {
-            return ParentescoEnumerado.Hermanas;
-        }
-
-        Set<Persona> abuelosP1 = getAbuelos(g, padresP1);
-        Set<Persona> abuelosP2 = getAbuelos(g, padresP2);
-
-        if (!Collections.disjoint(abuelosP1, abuelosP2)) {
-            return ParentescoEnumerado.Primas;
-        }
-
+	
+//	c. Implemente un algoritmo que dadas dos personas devuelva un valor entre los
+//	posibles del enumerado {Hermanas, Primas, Otras} en función de si esas personas
+//	son hermanas, primas hermanas, o ninguna de las dos cosas. Tenga en cuenta que
+//	2 personas son hermanas en caso de que tengan al padre o a la madre en común,
+//	y primas en caso de tener al menos un abuelo o abuela en común.
+    public static ParentescoEnumerado aC(Graph<Persona, Parentesco> g, Persona p1, Persona p2) {
+    	Set<Persona> ps1 = new HashSet<Persona>(gPs(g, p1));
+    	Set<Persona> ps2 = new HashSet<Persona>(gPs(g, p2));
+    	Set<Persona> ab1 = gAs(g, new HashSet<Persona>(ps1));
+    	Set<Persona> ab2 = gAs(g, new HashSet<Persona>(ps2));
+    	if (!Collections.disjoint(ps1, ps2)) {
+    		return ParentescoEnumerado.Hermanas;
+    	} else if (!Collections.disjoint(ab1, ab2)) {
+    		return ParentescoEnumerado.Primas;
+    	}
         return ParentescoEnumerado.Otras;
     }
     
-    private static Set<Persona> getAbuelos(Graph<Persona, Parentesco> g, Set<Persona> padres) {
-    	Set<Persona> abuelos = new HashSet<Persona>();
-    	for (Persona padre : padres) {
-    		abuelos.addAll(getPadres(g, padre));
+    private static Set<Persona> gAs(Graph<Persona, Parentesco> g, Set<Persona> ps) {
+    	Set<Persona> as = new HashSet<Persona>();
+    	for (Persona p : ps) {
+    		as.addAll(gPs(g, p));
     	}
-    	return abuelos;
+    	return as;
     }
 
-    public static Set<Persona> apartadoD(Graph<Persona, Parentesco> g) {
-        Set<Persona> resultado = new HashSet<>();
-
+//    d. Implemente un algoritmo que devuelva un conjunto con todas las personas que
+//    tienen hijos/as con distintas personas. Muestre el grafo configurando su apariencia
+//    de forma que se resalten las personas de dicho conjunto.
+    public static Set<Persona> aD(Graph<Persona, Parentesco> g) {
+    	Set<Persona> r = new HashSet<>();
         for (Persona p : g.vertexSet()) {         
-            Set<Persona> hijos = g.outgoingEdgesOf(p).stream()
-            		.map(g::getEdgeTarget)
-                    .collect(Collectors.toSet());
-          
-            Set<Persona> parejas = new HashSet<>();
-            for (Persona hijo : hijos) {
-                for (Persona progenitor : getPadres(g, hijo)) {
-                    if (!progenitor.equals(p)) {
-                        parejas.add(progenitor);
+        	Set<Persona> hs = gHs(g, p);
+            Set<Persona> pja = new HashSet<>();
+            for (Persona h : hs) {
+                for (Persona ps : gPs(g, h)) {
+                    if (!ps.equals(p)) {
+                        pja.add(ps);
                     }
                 }
-            }
-           
-            if (parejas.size() > 1) {
-                resultado.add(p);
+            }    
+            if (pja.size() > 1) {
+                r.add(p);
             }
         }
 
-        return resultado;
+        return r;
     }
 
-    public static void mostrarGrafoApartadoD(Graph<Persona, Parentesco> g, Set<Persona> personas, String file) {
-    	GraphColors.toDot(g, 
-    			file,
-    			v -> v.toString(),
-    			e -> "",
-    			v -> GraphColors.colorIf(Color.blue, personas.contains(v)),
-    			e -> GraphColors.color(Color.black));
-    }
+    private static Set<Persona> gHs(Graph<Persona, Parentesco> g, Persona p) {
+		return g.outgoingEdgesOf(p).stream()
+				.map(g::getEdgeTarget)
+				.collect(Collectors.toSet());
+	}
 
-    public static Set<Persona> apartadoE(Graph<Persona, Parentesco> g) {
-        Graph<Persona, Parentesco> grafoNoDirigido = new AsUndirectedGraph<>(g);
-        VertexCoverAlgorithm<Persona> vc = new RecursiveExactVCImpl<>(grafoNoDirigido);
+	public static void mD(Graph<Persona, Parentesco> g, Set<Persona> p, String f) {
+        GraphColors.toDot(g, 
+        		f,
+        		v -> v.toString(),
+        		e -> "",
+        		v -> GraphColors.colorIf(Color.blue, p.contains(v)),
+        		e -> GraphColors.color(Color.black));
+    }
+	
+//	e. Se desea seleccionar el conjunto mínimo de personas para que se cubran todas
+//	las relaciones existentes. Implemente un método que devuelva dicho conjunto.
+//	Muestre el grafo configurando su apariencia de forma que se resalten las personas
+//	de dicho conjunto.
+    public static Set<Persona> aE(Graph<Persona, Parentesco> g) {
+        Graph<Persona, Parentesco> gnd = new AsUndirectedGraph<Persona, Parentesco>(g);
+        VertexCoverAlgorithm<Persona> vc = new RecursiveExactVCImpl<>(gnd);
         return vc.getVertexCover();
     }
 
-    public static void mostrarGrafoApartadoE(Graph<Persona, Parentesco> g, Set<Persona> personas, String file) {
-        GraphColors.toDot(g, 
-        		file,
-        		v -> v.toString(),
-        		e -> "",
-        		v -> GraphColors.colorIf(Color.blue, personas.contains(v)),
-        		e -> GraphColors.color(Color.black));
+    public static void mE(Graph<Persona, Parentesco> g, Set<Persona> p, String f) {
+    	GraphColors.toDot(g, 
+    			f,
+    			v -> v.toString(),
+    			e -> "",
+    			v -> GraphColors.colorIf(Color.blue, p.contains(v)),
+    			e -> GraphColors.color(Color.black));
     }
+    
 }
