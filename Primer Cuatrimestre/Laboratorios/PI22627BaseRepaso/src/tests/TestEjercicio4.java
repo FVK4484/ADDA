@@ -28,6 +28,20 @@ public class TestEjercicio4 {
                 Trayecto::ofFormat,
                 Graphs2::simpleWeightedGraph);
     	
+    	Graph<Ciudad, Trayecto> gw = GraphsReader.newGraph(
+    			"resources/Ejercicio4/"+ f + ".txt",
+                Ciudad::ofFormat,
+                Trayecto::ofFormat,
+                Graphs2::simpleWeightedGraph,
+                Trayecto::duracion);
+    	
+    	Graph<Ciudad, Trayecto> gd = GraphsReader.newGraph(
+    			"resources/Ejercicio4/"+ f + ".txt",
+                Ciudad::ofFormat,
+                Trayecto::ofFormat,
+                Graphs2::simpleDirectedWeightedGraph,
+                Trayecto::duracion);
+    	
     	System.out.println("==================================================================");
     	System.out.println("\nApartado A):");
     	List<Set<Ciudad>> l = Ejercicio4.aA(g);
@@ -60,7 +74,7 @@ public class TestEjercicio4 {
     	Ejercicio4.mC(g, cs, "results/Ejercicio4_" + n + "_C.gv");
     	
     	System.out.println("\nApartado D):");
-    	List<GraphPath<Ciudad, Trayecto>> lc = Ejercicio4.aD(g);
+    	List<GraphPath<Ciudad, Trayecto>> lc = Ejercicio4.aD(gw);
     	for (int i = 0; i < lc.size(); i++) {
     		if (lc.get(i) != null) {
     			System.out.println("Grupo " + (i + 1) + ": " 
@@ -73,6 +87,10 @@ public class TestEjercicio4 {
     	}
     	Ejercicio4.mD(g, lc, "results/Ejercicio4_" + n + "_D.gv");
     	
+    	System.out.println("\nApartado E):");
+    	GraphPath<Ciudad, Trayecto> cc = Ejercicio4.aE(gd);
+    	System.out.println("Ciclo: " + (cc.getVertexList() == null ? "No hay camino crítico" : "El camino crítico es: " + cc.getVertexList()));
+    	Ejercicio4.mE(gd, cc, "results/Ejercicio4_" + n + "_E.gv");
     }
     
 }

@@ -1,6 +1,7 @@
 package ejercicio4;
 
 import java.util.Comparator;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -10,9 +11,9 @@ import java.util.stream.Stream;
 import org.jgrapht.Graph;
 import org.jgrapht.GraphPath;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
+import org.jgrapht.alg.shortestpath.AllDirectedPaths;
 import org.jgrapht.alg.shortestpath.FloydWarshallShortestPaths;
 import org.jgrapht.alg.tour.HeldKarpTSP;
-import org.jgrapht.graph.AsWeightedGraph;
 
 import us.lsi.colors.GraphColors;
 import us.lsi.colors.GraphColors.Color;
@@ -62,7 +63,7 @@ public class Ejercicio4 {
         		.max(Comparator.comparingInt(gr -> gr.stream()
         				.mapToInt(Ciudad::puntuacion)
         				.sum()))
-        		.orElse(Set.of());
+        		.get();
     }
 
     public static void mB(Graph<Ciudad, Trayecto> g, Set<Ciudad> gr, String f) {
@@ -105,15 +106,14 @@ public class Ejercicio4 {
 //    el grafo configurando su apariencia de forma que se resalten las ciudades y el
 //    camino entre ellas.
     public static List<GraphPath<Ciudad, Trayecto>> aD(Graph<Ciudad, Trayecto> g) {
-        Graph<Ciudad, Trayecto> gTiempo = new AsWeightedGraph<>(g, Trayecto::duracion, false, false);
         
-        var fw = new FloydWarshallShortestPaths<>(gTiempo);
-        var grupos = new ConnectivityInspector<>(gTiempo).connectedSets();
+        var fw = new FloydWarshallShortestPaths<>(g);
+        var grupos = new ConnectivityInspector<>(g).connectedSets();
 
         return grupos.stream()
             .map(grupo -> grupo.stream()
                 .flatMap(c1 -> grupo.stream()
-                    .filter(c2 -> !c1.equals(c2) && !gTiempo.containsEdge(c1, c2))
+                    .filter(c2 -> !c1.equals(c2) && !g.containsEdge(c1, c2))
                     .map(c2 -> fw.getPath(c1, c2)))
                 .min(Comparator.comparingDouble(GraphPath::getWeight))
                 .orElse(null))
@@ -138,6 +138,34 @@ public class Ejercicio4 {
                 e -> e.duracion() + " min",
                 v -> GraphColors.colorIf(Color.red, extremos.contains(v)),
                 e -> GraphColors.colorIf(Color.blue, aristas.contains(e))
+        );
+    }
+    
+ // e. Camino crítico (camino dirigido de máxima duración)
+    public static GraphPath<Ciudad, Trayecto> aE(Graph<Ciudad, Trayecto> g) {
+        
+        var alg = new AllDirectedPaths<>(g);
+
+        Set<Ciudad> origenes = g.vertexSet().stream()
+                .filter(v -> g.inDegreeOf(v) == 0)
+                .collect(Collectors.toSet());
+        Set<Ciudad> destinos = g.vertexSet().stream()
+                .filter(v -> g.outDegreeOf(v) == 0)
+                .collect(Collectors.toSet());
+
+        return alg.getAllPaths(origenes, destinos, true, null).stream()
+                .max(Comparator.comparingDouble(GraphPath::getWeight))
+                .orElse(null); 
+    }
+
+    public static void mE(Graph<Ciudad, Trayecto> g, GraphPath<Ciudad, Trayecto> critico, String f) {
+        GraphColors.toDot(
+                g,
+                f,
+                v -> v.toString(),
+                e -> e.duracion() + " min",
+                v -> GraphColors.colorIf(Color.red, critico != null && critico.getVertexList().contains(v)),
+                e -> GraphColors.colorIf(Color.red, critico != null && critico.getEdgeList().contains(e))
         );
     }
     	

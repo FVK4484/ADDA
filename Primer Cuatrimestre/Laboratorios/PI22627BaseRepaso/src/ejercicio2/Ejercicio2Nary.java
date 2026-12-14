@@ -25,9 +25,8 @@ public class Ejercicio2Nary {
     		case  TEmpty () -> {}
     		case TLeaf (var lb) -> {}
     		case TNary (var lb, var ch) -> {
-    			List<Tree<Integer>> hs = ch;
     			List<Tree<Integer>> nV = new ArrayList<>();
-    			for (Tree<Integer> h : hs) {
+    			for (Tree<Integer> h : ch) {
     				if (!h.isEmpty()) {
     					nV.add(h);
     				}
@@ -40,9 +39,7 @@ public class Ejercicio2Nary {
     					li.add(lb);
     				}
     			}
-    			for (Tree<Integer> h: hs) {
-    				eP(h, m, lp, li);
-    			}
+    			ch.forEach(n -> eP(n, m, lp, li));
     		}
     	}
     	m.put(Paridad.Par, lp);

@@ -21,7 +21,7 @@ public class TestEjercicio2 {
         try (Stream<String> lineas = Stream2.file("resources/Ejercicio2.txt")) {
             lineas.forEach(linea -> {
                 BinaryTree<Integer> tree = BinaryTree.parse(linea, Integer::valueOf);
-                String2.toConsole("Árbol: %s\nResultado: %s", tree, Ejercicio2Binary.etiquetasPorParidad(tree));
+                String2.toConsole("Árbol: %s\nResultado: %s", tree, Ejercicio2Binary.ePP(tree));
             });
         }
     }
@@ -31,7 +31,7 @@ public class TestEjercicio2 {
         try (Stream<String> lineas = Stream2.file("resources/Ejercicio2Nary.txt")) {
             lineas.forEach(linea -> {
                 Tree<Integer> tree = Tree.parse(linea, Integer::valueOf);
-                String2.toConsole("Árbol: %s\nResultado: %s", tree, Ejercicio2Nary.etiquetasPorParidad(tree));
+                String2.toConsole("Árbol: %s\nResultado: %s", tree, Ejercicio2Nary.ePP(tree));
             });
         }
     }

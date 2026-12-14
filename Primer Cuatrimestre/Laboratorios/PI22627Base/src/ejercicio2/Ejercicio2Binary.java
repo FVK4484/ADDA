@@ -12,31 +12,33 @@ import us.lsi.tiposrecursivos.BinaryTree;
 
 public class Ejercicio2Binary {
 
-	public static Map<Paridad, List<Integer>> etiquetasPorParidad(BinaryTree<Integer> tree) {
-        return etiquetasPorParidad(tree, new HashMap<Paridad,List<Integer>>(), new ArrayList<Integer>(), new ArrayList<Integer>());
+	public static Map<Paridad, List<Integer>> ePP(BinaryTree<Integer> t) {
+		return ePP(t, new HashMap<Paridad, List<Integer>>(),new ArrayList<Integer>(), new ArrayList<Integer>());
     }
-
-	private static Map<Paridad, List<Integer>> etiquetasPorParidad(BinaryTree<Integer> tree, Map<Paridad,List<Integer>> m, List<Integer> lp, List<Integer> li) {
-		switch(tree) {
+	
+	public static Map<Paridad, List<Integer>> ePP(BinaryTree<Integer> t, Map<Paridad, 
+			List<Integer>> m, List<Integer> lp, List<Integer> li) {
+		switch (t) {
 			case BEmpty() -> {}
-			case BLeaf(var label) -> {}
-			case BTree(var label, var izq, var der) -> { 
-				if(!izq.isEmpty() && !der.isEmpty()) {
-					if(label > izq.optionalLabel().get() && label < der.optionalLabel().get()) {
-						if(label % 2 == 0) {
-							lp.add(label);
-						} else {	
-							li.add(label);
+			case BLeaf(var lb) -> {}
+			case BTree(var lb, var i, var d) -> {
+				if (!i.isEmpty() && !d.isEmpty()) {
+					if (lb > i.optionalLabel().get() 
+							&& lb < d.optionalLabel().get()) {
+						if (lb % 2 == 0) {
+							lp.add(lb);
+						} else {
+							li.add(lb);
 						}
 					}
 				}
-				etiquetasPorParidad(izq ,m, lp, li);
-				etiquetasPorParidad(der ,m, lp, li);
-			}
+				ePP(i, m, lp, li);
+				ePP(d, m, lp, li);
+			}	
 		}
 		m.put(Paridad.Par, lp);
 		m.put(Paridad.Impar, li);
-		return m;
-	}
+		return m; 
+    }
     
 }
