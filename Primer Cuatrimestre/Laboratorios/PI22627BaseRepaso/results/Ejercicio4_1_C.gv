@@ -1,9 +1,0 @@
-strict graph G {
-  1 [ label="Sevilla" ];
-  2 [ label="Córdoba" ];
-  3 [ label="Cádiz" ];
-  4 [ label="Málaga" ];
-  1 -- 2 [ label="25.0 euros" ];
-  1 -- 3 [ label="18.0 euros" ];
-  2 -- 4 [ label="24.0 euros" ];
-}
